@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   CaseProgress,
   progressFor,
@@ -8,7 +7,7 @@ import {
 import { ClientDocuments } from "@/components/client/ClientDocuments";
 import { Icon } from "@/components/Icon";
 import { PageHeading } from "@/components/lawyer/PageHeading";
-import { getClientCase } from "@/lib/api/client";
+import { getClientCaseLive } from "@/lib/api/client";
 import {
   dictionaries,
   format,
@@ -27,7 +26,20 @@ export default async function ClientDashboardPage() {
   const language = await getLanguage();
   const copy = dictionaries[language];
   const dashboard = copy.clientDashboard;
-  const caseData = getClientCase();
+  const caseData = await getClientCaseLive(language);
+
+  if (!caseData) {
+    return (
+      <>
+        <PageHeading
+          eyebrow={dashboard.eyebrow}
+          title={dashboard.title}
+          subtitle={dashboard.subtitle}
+        />
+        <div className="panel empty-note">{dashboard.noCase}</div>
+      </>
+    );
+  }
 
   const stages: CaseProgressStage[] = caseData.stages.map((stage) => ({
     id: stage.id,
@@ -46,8 +58,6 @@ export default async function ClientDashboardPage() {
         subtitle={dashboard.subtitle}
       />
 
-      <p className="mock-note">{copy.common.mockData}</p>
-
       <div className="case-hero">
         <div>
           <span className="case-id">
@@ -60,40 +70,36 @@ export default async function ClientDashboardPage() {
             {pick(caseData.court, language)}
           </p>
         </div>
-        <div className="hearing-badge">
-          <small>{dashboard.currentStage}</small>
-          <b>
-            {format(dashboard.hearing, {
-              number: numberFor(language, caseData.hearingNumber),
-            })}
-          </b>
-        </div>
       </div>
 
       <div className="case-layout">
-        <div className="panel progress-panel">
-          <div className="panel-head">
-            <div>
-              <h2>{dashboard.progressTitle}</h2>
-              <p>
-                {format(dashboard.progressSub, {
-                  reached: numberFor(language, reached),
-                  total: numberFor(language, total),
+        {stages.length ? (
+          <div className="panel progress-panel">
+            <div className="panel-head">
+              <div>
+                <h2>{dashboard.progressTitle}</h2>
+                <p>
+                  {format(dashboard.progressSub, {
+                    reached: numberFor(language, reached),
+                    total: numberFor(language, total),
+                  })}
+                </p>
+              </div>
+              <span className="percent">
+                {format(dashboard.percent, {
+                  value: numberFor(language, percent),
                 })}
-              </p>
+              </span>
             </div>
-            <span className="percent">
-              {format(dashboard.percent, {
-                value: numberFor(language, percent),
-              })}
-            </span>
+            <CaseProgress
+              language={language}
+              stages={stages}
+              completeLabel={dashboard.complete}
+            />
           </div>
-          <CaseProgress
-            language={language}
-            stages={stages}
-            completeLabel={dashboard.complete}
-          />
-        </div>
+        ) : (
+          <div className="panel empty-note">{dashboard.notConfigured}</div>
+        )}
 
         {nextHearing ? (
           <div className="next-hearing">
@@ -112,33 +118,6 @@ export default async function ClientDashboardPage() {
         ) : (
           <div className="panel empty-note">{dashboard.noHearing}</div>
         )}
-
-        <div className="panel lawyer-panel">
-          <div className="panel-head">
-            <div>
-              <h2>{pick(caseData.lawyer.name, language)}</h2>
-              <p>{dashboard.lawyerSub}</p>
-            </div>
-          </div>
-          <dl className="profile-list">
-            <div>
-              <dt>{dashboard.firm}</dt>
-              <dd>{pick(caseData.lawyer.firm, language)}</dd>
-            </div>
-            <div>
-              <dt>{dashboard.phone}</dt>
-              <dd>
-                <a href={`tel:${caseData.lawyer.phone}`}>{caseData.lawyer.phone}</a>
-              </dd>
-            </div>
-            <div>
-              <dt>{dashboard.email}</dt>
-              <dd>
-                <a href={`mailto:${caseData.lawyer.email}`}>{caseData.lawyer.email}</a>
-              </dd>
-            </div>
-          </dl>
-        </div>
 
         <div className="panel docs-panel">
           <div className="panel-head">
@@ -175,11 +154,7 @@ export default async function ClientDashboardPage() {
           {caseData.summaries.length ? (
             <div className="summary-list">
               {caseData.summaries.map((summary) => (
-                <Link
-                  className="summary-row"
-                  key={summary.id}
-                  href={`/client/summaries/${summary.id}`}
-                >
+                <div className="summary-row" key={summary.id}>
                   <span>
                     <b>{pick(summary.title, language)}</b>
                     <p>{pick(summary.excerpt, language)}</p>
@@ -187,9 +162,8 @@ export default async function ClientDashboardPage() {
                   </span>
                   <span>
                     <em className="approved-badge">{dashboard.approved}</em>
-                    <Icon name="chevron" size={18} />
                   </span>
-                </Link>
+                </div>
               ))}
             </div>
           ) : (

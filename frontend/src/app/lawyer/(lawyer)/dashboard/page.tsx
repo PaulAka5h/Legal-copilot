@@ -4,10 +4,10 @@ import { Icon, type IconName } from "@/components/Icon";
 import { PageHeading } from "@/components/lawyer/PageHeading";
 import { QuickActions } from "@/components/lawyer/QuickActions";
 import {
-  getLawyerProfile,
-  getLawyerStats,
-  getRecentActivity,
-  getRecentMatters,
+  getLawyerProfileLive,
+  getLawyerStatsLive,
+  getRecentActivityLive,
+  listMattersLive,
 } from "@/lib/api/lawyer";
 import {
   dictionaries,
@@ -52,10 +52,13 @@ export default async function LawyerDashboardPage() {
   const language = await getLanguage();
   const copy = dictionaries[language];
   const dashboard = copy.dashboard;
-  const profile = getLawyerProfile();
-  const stats = getLawyerStats();
-  const recentMatters = getRecentMatters();
-  const activities = getRecentActivity();
+  const [profile, stats, matters, activities] = await Promise.all([
+    getLawyerProfileLive(),
+    getLawyerStatsLive(),
+    listMattersLive(),
+    getRecentActivityLive(language),
+  ]);
+  const recentMatters = matters.slice(0, 4);
 
   const nextValue = stats.nextHearing
     ? `${numberFor(language, stats.nextHearing.day)} ${pick(stats.nextHearing.month, language)}`
@@ -69,7 +72,7 @@ export default async function LawyerDashboardPage() {
       <PageHeading
         eyebrow={dashboard.eyebrow}
         title={format(dashboard.greeting, {
-          name: pick(profile.firstName, language),
+          name: profile ? pick(profile.firstName, language) : "",
         })}
         subtitle={dashboard.subtitle}
         action={
@@ -79,8 +82,6 @@ export default async function LawyerDashboardPage() {
           </Link>
         }
       />
-
-      <p className="mock-note">{copy.common.mockData}</p>
 
       <div className="stats-grid">
         <Stat

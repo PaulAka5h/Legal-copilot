@@ -1,8 +1,12 @@
+import "server-only";
+
 import {
   clientCase,
   clientProfile,
   storedSummaries,
 } from "@/lib/mock/client";
+import { backendRequest } from "@/lib/api/backendClient";
+import { getSession, sessionCookieHeader } from "@/lib/session";
 
 export type Localized = { en: string; bn: string };
 export type StageState = "complete" | "current" | "upcoming";
@@ -169,4 +173,129 @@ export function getApprovedSummary(
 
 export function downloadClientSummary(): { status: "NOT_CONFIGURED" } {
   return { status: "NOT_CONFIGURED" };
+}
+
+
+type BackendClientCase = {
+  id: string;
+  title: string;
+  status: "draft" | "open" | "on_hold" | "closed";
+  case_type: string;
+  court: string | null;
+};
+
+type BackendHearing = {
+  id: string;
+  scheduled_at: string;
+  purpose: string | null;
+  court_room: string | null;
+};
+
+type BackendUpdate = {
+  id: string;
+  version: number;
+  title: string;
+  body: string;
+  language: "en" | "bn";
+  published_at: string | null;
+};
+
+type BackendDocument = {
+  id: string;
+  document_id: string;
+  display_name: string;
+  shared_at: string;
+};
+
+function localized(value: string): Localized {
+  return { en: value, bn: value };
+}
+
+export async function getClientProfileLive(): Promise<ClientProfile | null> {
+  const user = await getSession();
+  if (!user) return null;
+  return { name: localized(user.full_name) };
+}
+
+export async function getClientCaseLive(
+  language: "en" | "bn",
+): Promise<ClientCase | null> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return null;
+
+  const cases = await backendRequest<BackendClientCase[]>("/api/v1/client/cases", {
+    cookie,
+  });
+  if (!cases.ok || cases.data.length === 0) return null;
+
+  const current = cases.data[0];
+  const base = `/api/v1/client/cases/${encodeURIComponent(current.id)}`;
+  const [hearing, updates, documents] = await Promise.all([
+    backendRequest<BackendHearing | null>(`${base}/hearing`, { cookie }),
+    backendRequest<BackendUpdate[]>(`${base}/updates`, { cookie }),
+    backendRequest<BackendDocument[]>(`${base}/documents`, { cookie }),
+  ]);
+
+  const locale = language === "bn" ? "bn-BD" : "en-GB";
+  const dateLabel = (value: string) =>
+    new Intl.DateTimeFormat(locale, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Dhaka",
+    }).format(new Date(value));
+
+  const nextHearing = hearing.ok && hearing.data
+    ? (() => {
+        const date = new Date(hearing.data.scheduled_at);
+        return {
+          day: date.getDate(),
+          month: localized(
+            new Intl.DateTimeFormat(locale, {
+              month: "short",
+              timeZone: "Asia/Dhaka",
+            }).format(date),
+          ),
+          year: date.getFullYear(),
+          place: localized(hearing.data.court_room ?? "—"),
+          dateLabel: localized(dateLabel(hearing.data.scheduled_at)),
+        };
+      })()
+    : null;
+
+  return {
+    id: current.id,
+    title: localized(current.title),
+    statusLabel: localized(current.status),
+    caseType: localized(current.case_type),
+    court: localized(current.court ?? "—"),
+    hearingNumber: 0,
+    stages: [],
+    nextHearing,
+    lawyer: {
+      name: localized("—"),
+      firm: localized("—"),
+      phone: "",
+      email: "",
+    },
+    documents: documents.ok
+      ? documents.data.map((row) => ({
+          id: row.id,
+          format: "PDF" as const,
+          name: localized(row.display_name),
+          size: localized(""),
+          sharedOn: localized(dateLabel(row.shared_at)),
+        }))
+      : [],
+    summaries: updates.ok
+      ? updates.data.map((row) => ({
+          id: row.id,
+          title: localized(row.title),
+          excerpt: localized(row.body),
+          publishedOn: localized(
+            row.published_at ? dateLabel(row.published_at) : "—",
+          ),
+        }))
+      : [],
+  };
 }

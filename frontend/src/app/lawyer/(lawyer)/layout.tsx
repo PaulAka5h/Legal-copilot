@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { LawyerShell } from "@/components/lawyer/LawyerShell";
-import { getLawyerProfile, listMatters } from "@/lib/api/lawyer";
+import { getLawyerProfileLive, listMattersLive } from "@/lib/api/lawyer";
 import { getLanguage } from "@/lib/language";
 import { getSession } from "@/lib/session";
 
@@ -12,12 +12,18 @@ export default async function LawyerLayout({ children }: { children: ReactNode }
   if (session.role !== "lawyer") redirect("/client/dashboard");
 
   const language = await getLanguage();
+  const [profile, matters] = await Promise.all([
+    getLawyerProfileLive(),
+    listMattersLive(),
+  ]);
+
+  if (!profile) redirect("/lawyer/login");
 
   return (
     <LawyerShell
       language={language}
-      profile={getLawyerProfile()}
-      matterCount={listMatters().length}
+      profile={profile}
+      matterCount={matters.length}
     >
       {children}
     </LawyerShell>

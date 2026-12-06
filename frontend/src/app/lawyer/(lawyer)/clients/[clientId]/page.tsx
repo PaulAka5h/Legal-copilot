@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { ResetPasswordButton } from "@/components/lawyer/ResetPasswordButton";
-import { getClientDetail } from "@/lib/api/lawyer";
+import { getClientDetailLive } from "@/lib/api/lawyer";
 import {
   dictionaries,
   numberFor,
@@ -25,7 +25,7 @@ export default async function ClientDetailPage({
   const { clientId } = await params;
   const language = await getLanguage();
   const copy = dictionaries[language];
-  const client = getClientDetail(clientId);
+  const client = await getClientDetailLive(clientId);
 
   if (!client) notFound();
 
@@ -50,8 +50,6 @@ export default async function ClientDetailPage({
           <b>{numberFor(language, client.cases.length)}</b>
         </div>
       </div>
-
-      <p className="mock-note">{copy.common.mockData}</p>
 
       <div className="panel matters-panel">
         <div className="panel-head padded">

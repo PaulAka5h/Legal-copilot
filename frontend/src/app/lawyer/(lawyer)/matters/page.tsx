@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { MattersTable } from "@/components/lawyer/MattersTable";
 import { PageHeading } from "@/components/lawyer/PageHeading";
-import { listMatters } from "@/lib/api/lawyer";
+import { listMattersLive } from "@/lib/api/lawyer";
 import { dictionaries, titleFor } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LawyerMattersPage() {
   const language = await getLanguage();
   const copy = dictionaries[language];
-  const matters = listMatters();
+  const matters = await listMattersLive();
 
   return (
     <>
@@ -30,7 +30,6 @@ export default async function LawyerMattersPage() {
           </Link>
         }
       />
-      <p className="mock-note">{copy.common.mockData}</p>
       <MattersTable language={language} matters={matters} />
     </>
   );

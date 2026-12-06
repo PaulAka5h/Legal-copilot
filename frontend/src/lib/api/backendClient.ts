@@ -1,6 +1,123 @@
 /** Client for communicating with the PokkhoAI FastAPI backend (port 8000). */
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000";
+const BACKEND_URL = (
+  process.env.BACKEND_URL ||
+  process.env.BACKEND_API_URL ||
+  "http://127.0.0.1:8000"
+).replace(/\/$/, "");
+
+export type ProblemDetails = {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  instance?: string;
+  request_id?: string;
+};
+
+export type BackendResult<T> =
+  | {
+      ok: true;
+      status: number;
+      data: T;
+      problem: null;
+      setCookie: string | null;
+    }
+  | {
+      ok: false;
+      status: number;
+      data: null;
+      problem: ProblemDetails;
+      setCookie: string | null;
+    };
+
+export type BackendRequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  cookie?: string | null;
+  origin?: string | null;
+  headers?: Record<string, string>;
+};
+
+export function backendBaseUrl() {
+  return BACKEND_URL;
+}
+
+export async function backendRequest<T>(
+  path: string,
+  options: BackendRequestOptions = {},
+): Promise<BackendResult<T>> {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...options.headers,
+  };
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.cookie) headers.Cookie = options.cookie;
+  if (options.origin) headers.Origin = options.origin;
+
+  let response: Response;
+  try {
+    response = await fetch(`${BACKEND_URL}${path}`, {
+      method: options.method ?? "GET",
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      cache: "no-store",
+    });
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      data: null,
+      problem: {
+        title: "Backend unavailable",
+        detail: "The backend service could not be reached.",
+        status: 503,
+      },
+      setCookie: null,
+    };
+  }
+
+  const setCookie =
+    response.headers.getSetCookie?.().at(0) ?? response.headers.get("set-cookie");
+  let data: unknown = null;
+  const text = await response.text();
+  if (text) {
+    try {
+      data = JSON.parse(text) as unknown;
+    } catch {
+      data = null;
+    }
+  }
+
+  if (response.ok) {
+    return {
+      ok: true,
+      status: response.status,
+      data: data as T,
+      problem: null,
+      setCookie,
+    };
+  }
+
+  return {
+    ok: false,
+    status: response.status,
+    data: null,
+    problem:
+      data && typeof data === "object"
+        ? (data as ProblemDetails)
+        : {
+            title: response.statusText || "Request failed",
+            status: response.status,
+          },
+    setCookie,
+  };
+}
+
+/** Returns true when the session cookie is syntactically present and not a mock value. */
+export function isUsableSessionCookie(value: string | undefined): value is string {
+  return Boolean(value) && !value?.startsWith("mock.");
+}
 
 export type LegalSearchResult = {
   chunk_id: string;

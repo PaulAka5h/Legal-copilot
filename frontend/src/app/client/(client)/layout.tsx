@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { ClientShell } from "@/components/client/ClientShell";
-import { getClientProfile } from "@/lib/api/client";
+import { getClientProfileLive } from "@/lib/api/client";
 import { getLanguage } from "@/lib/language";
 import { getSession } from "@/lib/session";
 
@@ -12,9 +12,12 @@ export default async function ClientLayout({ children }: { children: ReactNode }
   if (session.role !== "client") redirect("/lawyer/dashboard");
 
   const language = await getLanguage();
+  const profile = await getClientProfileLive();
+
+  if (!profile) redirect("/client/login");
 
   return (
-    <ClientShell language={language} profile={getClientProfile()}>
+    <ClientShell language={language} profile={profile}>
       {children}
     </ClientShell>
   );

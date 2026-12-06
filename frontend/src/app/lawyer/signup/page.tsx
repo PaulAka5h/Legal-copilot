@@ -6,7 +6,7 @@ import { AuthLayout } from "@/components/AuthLayout";
 import { SignUpForm } from "@/components/SignUpForm";
 import { dictionaries, titleFor } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
-import { getSession, isMockAuthEnabled } from "@/lib/session";
+import { getSession } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getLanguage();
@@ -39,9 +39,6 @@ export default async function LawyerSignupPage() {
       <span className="eyebrow">{copy.portal}</span>
       <h2>{signup.title}</h2>
       <p className="form-intro">{signup.intro}</p>
-      {isMockAuthEnabled() ? (
-        <p className="mock-note">{signup.mockNotice}</p>
-      ) : null}
       <SignUpForm copy={copy} />
     </AuthLayout>
   );

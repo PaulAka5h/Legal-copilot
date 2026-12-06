@@ -1,9 +1,17 @@
+import "server-only";
+
 import {
   MAX_DOCUMENT_BYTES,
   isAllowedDocument,
 } from "@/lib/documents";
-import { fetchCaseAnalysis, queryLegalKnowledgeBase } from "@/lib/api/backendClient";
-import { pick } from "@/lib/i18n";
+import {
+  backendRequest,
+  fetchCaseAnalysis,
+  queryLegalKnowledgeBase,
+} from "@/lib/api/backendClient";
+import { requestOrigin } from "@/lib/serverRequest";
+import { getSession, sessionCookieHeader } from "@/lib/session";
+import { dictionaries, pick } from "@/lib/i18n";
 import { storedSummaries } from "@/lib/mock/client";
 import {
   hearingSummarySections,
@@ -145,7 +153,7 @@ export type ClientDetail = Client & { cases: Matter[] };
 
 export type Activity = {
   id: string;
-  icon: "document" | "calendar" | "clients";
+  icon: "document" | "calendar" | "clients" | "briefcase" | "user";
   title: Localized;
   detail: Localized;
   time: Localized;
@@ -730,4 +738,260 @@ export function listCourts(): Localized[] {
 
 export function listCaseTypes(): Localized[] {
   return [...caseTypes];
+}
+
+type BackendCase = {
+  id: string;
+  organization_id: string;
+  reference_no: string;
+  title: string;
+  case_type: string;
+  court: string | null;
+  status: "draft" | "open" | "on_hold" | "closed";
+  current_stage: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type BackendClient = {
+  id: string;
+  display_name: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  created_at: string;
+};
+
+type BackendOverview = {
+  active_cases: number;
+  total_matters: number;
+  total_clients: number;
+};
+
+type BackendActivity = {
+  id: string;
+  action: string;
+  object_type: string | null;
+  object_id: string | null;
+  occurred_at: string;
+};
+
+type BackendTeamMember = {
+  user_id: string;
+  full_name: string;
+  email: string;
+  org_role: string;
+};
+
+export type TeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  isCurrentUser: boolean;
+};
+
+function localized(value: string): Localized {
+  return { en: value, bn: value };
+}
+
+function matterFromCase(row: BackendCase): Matter {
+  const stages = matterStages.map((stage) => ({ ...stage }));
+  const currentStageId =
+    row.current_stage && stages.some((stage) => stage.id === row.current_stage)
+      ? row.current_stage
+      : "filed";
+
+  return {
+    id: row.id,
+    title: localized(row.title),
+    clientId: "",
+    clientName: localized("—"),
+    court: localized(row.court ?? "—"),
+    caseType: localized(row.case_type),
+    hearingNumber: 0,
+    status: row.status === "closed" ? "closed" : "active",
+    stages,
+    currentStageId,
+  };
+}
+
+export async function listMattersLive(): Promise<Matter[]> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return [];
+  const result = await backendRequest<BackendCase[]>("/api/v1/cases", { cookie });
+  return result.ok ? result.data.map(matterFromCase) : [];
+}
+
+export async function getCaseLive(caseId: string): Promise<Matter | null> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return null;
+  const result = await backendRequest<BackendCase>(
+    `/api/v1/cases/${encodeURIComponent(caseId)}`,
+    { cookie },
+  );
+  return result.ok ? matterFromCase(result.data) : null;
+}
+
+export async function listClientsLive(): Promise<ClientSummary[]> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return [];
+  const result = await backendRequest<BackendClient[]>("/api/v1/clients", {
+    cookie,
+  });
+  return result.ok
+    ? result.data.map((row) => ({
+        id: row.id,
+        name: localized(row.display_name),
+        phone: row.phone ?? "",
+        email: row.email ?? "",
+        caseCount: 0,
+      }))
+    : [];
+}
+
+export async function getClientDetailLive(
+  clientId: string,
+): Promise<ClientDetail | null> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return null;
+  const result = await backendRequest<BackendClient>(
+    `/api/v1/clients/${encodeURIComponent(clientId)}`,
+    { cookie },
+  );
+  if (!result.ok) return null;
+  return {
+    id: result.data.id,
+    name: localized(result.data.display_name),
+    phone: result.data.phone ?? "",
+    email: result.data.email ?? "",
+    cases: [],
+  };
+}
+
+export async function getLawyerProfileLive(): Promise<LawyerProfile | null> {
+  const user = await getSession();
+  if (!user) return null;
+  const firstName = user.full_name.trim().split(/\s+/)[0] || user.full_name;
+  return {
+    firstName: localized(firstName),
+    name: localized(user.full_name),
+    email: user.email,
+    firm: localized(""),
+    location: localized(""),
+  };
+}
+
+export async function getLawyerStatsLive(): Promise<LawyerStats> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) {
+    return { activeCases: 0, totalMatters: 0, totalClients: 0, nextHearing: null };
+  }
+  const result = await backendRequest<BackendOverview>(
+    "/api/v1/lawyer/dashboard/overview",
+    { cookie },
+  );
+  if (!result.ok) {
+    return { activeCases: 0, totalMatters: 0, totalClients: 0, nextHearing: null };
+  }
+  return {
+    activeCases: result.data.active_cases,
+    totalMatters: result.data.total_matters,
+    totalClients: result.data.total_clients,
+    nextHearing: null,
+  };
+}
+
+export async function getRecentActivityLive(
+  language: "en" | "bn",
+): Promise<Activity[]> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return [];
+  const result = await backendRequest<BackendActivity[]>(
+    "/api/v1/lawyer/dashboard/activity",
+    { cookie },
+  );
+  if (!result.ok) return [];
+
+  const labels = dictionaries[language].activityActions as Record<string, string>;
+  const formatter = new Intl.DateTimeFormat(
+    language === "bn" ? "bn-BD" : "en-GB",
+    { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" },
+  );
+
+  return result.data.map((row) => ({
+    id: row.id,
+    icon: row.action.startsWith("case")
+      ? "briefcase"
+      : row.action.startsWith("client")
+        ? "clients"
+        : "document",
+    title: localized(labels[row.action] ?? row.action),
+    detail: localized(row.object_id ? row.object_id.slice(0, 8) : ""),
+    time: localized(formatter.format(new Date(row.occurred_at))),
+  }));
+}
+
+export async function listTeamLive(): Promise<TeamMember[]> {
+  const [cookie, user] = await Promise.all([sessionCookieHeader(), getSession()]);
+  if (!cookie) return [];
+  const result = await backendRequest<BackendTeamMember[]>(
+    "/api/v1/lawyer/team",
+    { cookie },
+  );
+  return result.ok
+    ? result.data.map((row) => ({
+        id: row.user_id,
+        name: row.full_name,
+        email: row.email,
+        role: row.org_role,
+        isCurrentUser: row.user_id === user?.id,
+      }))
+    : [];
+}
+
+export async function createClientLive(input: NewClientInput): Promise<boolean> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return false;
+  const result = await backendRequest("/api/v1/clients", {
+    method: "POST",
+    cookie,
+    origin: await requestOrigin(),
+    body: {
+      display_name: input.name,
+      email: input.email || null,
+      phone: input.phone || null,
+    },
+  });
+  return result.ok;
+}
+
+export type CreateCaseLiveResult =
+  | { status: "ok"; id: string }
+  | { status: "error"; message: string };
+
+export async function createCaseLive(input: {
+  referenceNo: string;
+  title: string;
+  court: string;
+  caseType: string;
+}): Promise<CreateCaseLiveResult> {
+  const cookie = await sessionCookieHeader();
+  if (!cookie) return { status: "error", message: "Not signed in." };
+  const result = await backendRequest<BackendCase>("/api/v1/cases", {
+    method: "POST",
+    cookie,
+    origin: await requestOrigin(),
+    body: {
+      reference_no: input.referenceNo,
+      title: input.title,
+      case_type: input.caseType,
+      court: input.court || null,
+    },
+  });
+  if (result.ok) return { status: "ok", id: result.data.id };
+  return {
+    status: "error",
+    message: result.problem.detail ?? "The case could not be created.",
+  };
 }

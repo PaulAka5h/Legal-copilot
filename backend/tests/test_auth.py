@@ -258,3 +258,12 @@ def test_account_lockout_and_ip_rate_limit(api_client) -> None:
         json={"email": "missing@example.com", "password": "irrelevant password"},
     )
     assert rate_limited.status_code == 429
+
+
+def test_mock_session_cookie_is_rejected(api_client) -> None:
+    api_client.cookies.set(SESSION_COOKIE_NAME, "mock.lawyer")
+
+    response = api_client.get("/api/v1/me")
+
+    assert response.status_code == 401
+    assert response.json()["status"] == 401

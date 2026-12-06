@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-green: #00984a;
-  --color-deep: #076732;
-  --color-mid: #028b45;
+  --color-green: rgb(0, 152, 74);
+  --color-deep: rgb(7, 103, 50);
+  --color-mid: rgb(2, 139, 69);
   --color-ink: #141a1d;
-  --color-text: #212529;
+  --color-text: rgb(33, 37, 41);
   --color-muted: #6c757d;
   --color-border: #e7e9ee;
-  --color-surface: #f7f8fa;
+  --color-surface: #f2f3f5;
   --color-cream: #ffffff;
   --color-pale: #ebf7fc;
   --color-blue: #067beb;
@@ -24,11 +24,12 @@
 
 @layer base {
   html {
-    background: var(--color-cream);
+    background: #ffffff;
     color: var(--color-text);
   }
 
   body {
+    background: #ffffff;
     min-width: 320px;
     min-height: 100vh;
     font-family: var(--font-sans);
@@ -388,7 +389,7 @@
 }
 
 .text-link {
-  color: var(--color-blue);
+  color: var(--color-deep);
   border: 0;
   background: none;
   font-size: 11px;
@@ -418,7 +419,7 @@
 
 .primary-button:hover {
   transform: translateY(-2px);
-  background: var(--color-mid);
+  background: var(--color-deep);
   box-shadow: 0 12px 24px rgba(0, 152, 74, 0.24);
 }
 
@@ -788,7 +789,7 @@
 .stat-card,
 .panel {
   background: var(--color-surface);
-  border: 1px solid rgba(20, 26, 29, 0.055);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   box-shadow: var(--shadow-card);
   animation: card-in 0.45s both;
@@ -1774,6 +1775,7 @@
   padding: 38px;
   text-align: center;
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   box-shadow: var(--shadow-card);
   animation: card-in 0.4s both;
@@ -1818,6 +1820,7 @@
   position: relative;
   padding: 15px;
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
 }
 
@@ -1842,7 +1845,7 @@
   gap: 4px;
   align-items: center;
   border: 0;
-  color: var(--color-blue);
+  color: var(--color-deep);
   background: none;
   font-size: 8px;
   font-weight: 600;
@@ -2255,7 +2258,7 @@
   align-items: center;
   gap: 6px;
   border: 0;
-  color: var(--color-blue);
+  color: var(--color-deep);
   background: none;
   font-size: 8px;
   font-weight: 600;

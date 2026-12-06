@@ -5,12 +5,11 @@ import { lawyerLogin } from "@/app/actions";
 import { AuthLayout } from "@/components/AuthLayout";
 import { Field } from "@/components/Field";
 import { Icon } from "@/components/Icon";
-import { MockLoginForm } from "@/components/MockLoginForm";
+import { LoginForm } from "@/components/MockLoginForm";
 import { PasswordField } from "@/components/PasswordField";
 import { dictionaries, titleFor } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
-import { SAMPLE_LAWYER_LOGIN } from "@/lib/sample";
-import { getSession, isMockAuthEnabled } from "@/lib/session";
+import { getSession } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getLanguage();
@@ -25,7 +24,6 @@ export default async function LawyerLoginPage() {
 
   const language = await getLanguage();
   const copy = dictionaries[language].lawyer;
-  const common = dictionaries[language].common;
 
   return (
     <AuthLayout
@@ -44,41 +42,43 @@ export default async function LawyerLoginPage() {
       <span className="eyebrow">{copy.portal}</span>
       <h2>{copy.welcome}</h2>
       <p className="form-intro">{copy.intro}</p>
-      {isMockAuthEnabled() ? <p className="mock-note">{common.mockNotice}</p> : null}
-      <MockLoginForm action={lawyerLogin} notice={common.mockDisabled}>
+      <LoginForm action={lawyerLogin}>
         <Field label={copy.email} icon="mail">
           <input
             type="email"
             name="email"
-            defaultValue={SAMPLE_LAWYER_LOGIN.email}
             aria-label={copy.email}
             autoComplete="email"
+            required
           />
         </Field>
         <PasswordField
           label={copy.password}
           ariaLabel={copy.password}
-          defaultValue={SAMPLE_LAWYER_LOGIN.password}
+          defaultValue=""
           showLabel={copy.showPassword}
           hideLabel={copy.hidePassword}
         />
+        <Field label={copy.mfaCode} icon="lock">
+          <input
+            name="mfaCode"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={6}
+            aria-label={copy.mfaCode}
+            autoComplete="one-time-code"
+          />
+        </Field>
         <div className="form-row">
-          <label className="check-label">
-            <input type="checkbox" name="remember" defaultChecked />
-            <span>
-              <Icon name="check" size={13} />
-            </span>
-            {copy.remember}
-          </label>
-          <button type="button" className="text-link">
+          <Link className="text-link" href="/lawyer/forgot-password">
             {copy.forgot}
-          </button>
+          </Link>
         </div>
         <button className="primary-button" type="submit">
           {copy.signIn}
           <Icon name="arrow" size={19} />
         </button>
-      </MockLoginForm>
+      </LoginForm>
     </AuthLayout>
   );
 }
