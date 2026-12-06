@@ -542,6 +542,7 @@ const en = {
     lawyerSignup: "Lawyer Sign Up",
     clientLogin: "Client Login",
     clientSetPassword: "Set New Password",
+    forgotPassword: "Reset Password",
     lawyerDashboard: "Lawyer Dashboard",
     lawyerMatters: "My Matters",
     lawyerNewMatter: "New Case",
@@ -630,6 +631,7 @@ const en = {
     clientId: "Client ID",
     email: "Email address",
     password: "Password",
+    forgot: "Forgot password?",
     submit: "View my case",
     switchAction: "Are you a lawyer? Log in as a lawyer",
     noAccountNote:
@@ -665,6 +667,15 @@ const en = {
         error: "The password could not be changed. Try again.",
       },
     },
+  },
+  forgotPassword: {
+    eyebrow: "Account recovery",
+    title: "Reset your password",
+    intro: "Enter your email and we'll send you a reset link.",
+    email: "Email address",
+    submit: "Send reset link",
+    sent: "If this email exists, a reset link has been sent.",
+    back: "Back to login",
   },
   clientDashboard: {
     yourCases: "Your cases",
@@ -1280,6 +1291,7 @@ const bn: Dictionary = {
     lawyerSignup: "আইনজীবী সাইন আপ",
     clientLogin: "মক্কেল লগইন",
     clientSetPassword: "নতুন পাসওয়ার্ড দিন",
+    forgotPassword: "পাসওয়ার্ড রিসেট",
     lawyerDashboard: "আইনজীবী ড্যাশবোর্ড",
     lawyerMatters: "আমার মামলা",
     lawyerNewMatter: "নতুন মামলা",
@@ -1368,6 +1380,7 @@ const bn: Dictionary = {
     clientId: "মক্কেল আইডি",
     email: "ইমেইল ঠিকানা",
     password: "পাসওয়ার্ড",
+    forgot: "পাসওয়ার্ড ভুলে গেছেন?",
     submit: "আমার মামলা দেখুন",
     switchAction: "আপনি কি আইনজীবী? আইনজীবী হিসেবে লগ ইন করুন",
     noAccountNote:
@@ -1403,6 +1416,15 @@ const bn: Dictionary = {
         error: "পাসওয়ার্ড পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।",
       },
     },
+  },
+  forgotPassword: {
+    eyebrow: "অ্যাকাউন্ট পুনরুদ্ধার",
+    title: "আপনার পাসওয়ার্ড রিসেট করুন",
+    intro: "আপনার ইমেইল লিখুন, আমরা একটি রিসেট লিংক পাঠাব।",
+    email: "ইমেইল ঠিকানা",
+    submit: "রিসেট লিংক পাঠান",
+    sent: "এই ইমেইলটি থাকলে একটি রিসেট লিংক পাঠানো হয়েছে।",
+    back: "লগ ইনে ফিরুন",
   },
   clientDashboard: {
     yourCases: "আপনার মামলা",

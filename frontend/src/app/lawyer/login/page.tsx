@@ -62,6 +62,18 @@ export default async function LawyerLoginPage() {
           showLabel={copy.showPassword}
           hideLabel={copy.hidePassword}
         />
+        <Link className="forgot-link" href="/lawyer/forgot-password">
+          {copy.forgot}
+        </Link>
+        <div className="form-row">
+          <label className="check-label">
+            <input type="checkbox" name="remember" defaultChecked />
+            <span>
+              <Icon name="check" size={13} />
+            </span>
+            {copy.remember}
+          </label>
+        </div>
         <button className="primary-button" type="submit">
           {copy.signIn}
           <Icon name="arrow" size={19} />
