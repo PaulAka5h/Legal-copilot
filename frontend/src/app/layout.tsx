@@ -46,6 +46,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang={language}
+      data-lang={language}
       className={`${inter.variable} ${cormorant.variable} ${hind.variable} ${notoSerifBengali.variable}`}
     >
       <body>{children}</body>
