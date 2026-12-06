@@ -287,6 +287,14 @@
   line-height: 1.5;
 }
 
+.login-form.has-error input {
+  border-color: #ef4444;
+}
+
+.login-form.has-error input:focus {
+  outline-color: #ef4444;
+}
+
 .form-success {
   margin: 0 0 18px;
   padding: 10px 12px;
