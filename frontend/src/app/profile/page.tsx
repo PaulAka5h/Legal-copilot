@@ -24,7 +24,10 @@ export default async function ProfilePage() {
   if (session.role !== "lawyer") redirect("/client/dashboard");
 
   const language = await getLanguage();
-  const profile = getLawyerProfile();
+  const [profile, matters] = await Promise.all([
+    getLawyerProfile(),
+    listMatters(),
+  ]);
   const labels =
     language === "bn"
       ? {
@@ -48,7 +51,7 @@ export default async function ProfilePage() {
     <LawyerShell
       language={language}
       profile={profile}
-      matterCount={listMatters().length}
+      matterCount={matters.length}
     >
       <PageHeading
         eyebrow={labels.eyebrow}
