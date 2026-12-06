@@ -325,6 +325,7 @@ const en = {
     remember: "Remember me",
     forgot: "Forgot password?",
     signIn: "Sign in",
+    loginError: "Email or password is incorrect.",
     showPassword: "Show password",
     hidePassword: "Hide password",
     switchAction: "Are you a client? Log in as a client",
@@ -369,6 +370,7 @@ const en = {
     password: "Password",
     forgot: "Forgot password?",
     submit: "View my case",
+    loginError: "Client ID or password is incorrect.",
     switchAction: "Are you a lawyer? Log in as a lawyer",
     noAccountNote:
       "No account? Your lawyer gives you your Client ID and password.",
@@ -778,6 +780,7 @@ const bn: Dictionary = {
     remember: "মনে রাখুন",
     forgot: "পাসওয়ার্ড ভুলে গেছেন?",
     signIn: "সাইন ইন",
+    loginError: "ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
     showPassword: "পাসওয়ার্ড দেখুন",
     hidePassword: "পাসওয়ার্ড লুকান",
     switchAction: "আপনি কি মক্কেল? মক্কেল হিসেবে লগ ইন করুন",
@@ -822,6 +825,7 @@ const bn: Dictionary = {
     password: "পাসওয়ার্ড",
     forgot: "পাসওয়ার্ড ভুলে গেছেন?",
     submit: "আমার মামলা দেখুন",
+    loginError: "মক্কেল আইডি বা পাসওয়ার্ড সঠিক নয়।",
     switchAction: "আপনি কি আইনজীবী? আইনজীবী হিসেবে লগ ইন করুন",
     noAccountNote:
       "অ্যাকাউন্ট নেই? আপনার মক্কেল আইডি ও পাসওয়ার্ড আপনার আইনজীবী দেবেন।",

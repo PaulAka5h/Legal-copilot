@@ -3,9 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { clientLogin } from "@/app/actions";
 import { AuthLayout } from "@/components/AuthLayout";
-import { Field } from "@/components/Field";
 import { Icon } from "@/components/Icon";
-import { MockLoginForm } from "@/components/MockLoginForm";
+import { LoginForm } from "@/components/LoginForm";
 import { dictionaries, titleFor } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 import { SAMPLE_CLIENT_LOGIN } from "@/lib/sample";
@@ -36,32 +35,24 @@ export default async function ClientLoginPage() {
       <h2>{copy.title}</h2>
       <p className="form-intro">{copy.intro}</p>
       {isMockAuthEnabled() ? <p className="mock-note">{common.mockNotice}</p> : null}
-      <MockLoginForm action={clientLogin} notice={common.mockDisabled}>
-        <Field label={copy.clientId} icon="user">
-          <input
-            name="clientId"
-            defaultValue={SAMPLE_CLIENT_LOGIN.clientId}
-            aria-label={copy.clientId}
-            autoComplete="username"
-          />
-        </Field>
-        <Field label={copy.password} icon="lock">
-          <input
-            type="password"
-            name="password"
-            defaultValue={SAMPLE_CLIENT_LOGIN.password}
-            aria-label={copy.password}
-            autoComplete="current-password"
-          />
-        </Field>
-        <Link className="forgot-link" href="/forgot-password">
-          {copy.forgot}
-        </Link>
-        <button className="primary-button" type="submit">
-          {copy.submit}
-          <Icon name="arrow" size={19} />
-        </button>
-      </MockLoginForm>
+      <LoginForm
+        action={clientLogin}
+        identifier={{
+          label: copy.clientId,
+          icon: "user",
+          name: "clientId",
+          autoComplete: "username",
+          defaultValue: SAMPLE_CLIENT_LOGIN.clientId,
+        }}
+        password={{
+          label: copy.password,
+          autoComplete: "current-password",
+          defaultValue: SAMPLE_CLIENT_LOGIN.password,
+        }}
+        forgot={{ href: "/forgot-password", label: copy.forgot }}
+        submitLabel={copy.submit}
+        errorMessage={copy.loginError}
+      />
       <div className="help-note">
         <Icon name="user" size={17} />
         <span>{copy.noAccountNote}</span>
