@@ -54,6 +54,9 @@ export default async function ClientLoginPage() {
             autoComplete="current-password"
           />
         </Field>
+        <Link className="forgot-link" href="/forgot-password">
+          {copy.forgot}
+        </Link>
         <button className="primary-button" type="submit">
           {copy.submit}
           <Icon name="arrow" size={19} />
