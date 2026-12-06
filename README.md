@@ -58,7 +58,7 @@ The platform provides separate lawyer and client dashboards. Clients see only up
 
 ## Screenshots
 
-![PokkhoAI screenshot](docs/screenshot.png)
+![PokkhoAI screenshot](DOCS/screenshot.png)
 
 
 ## Project structure
