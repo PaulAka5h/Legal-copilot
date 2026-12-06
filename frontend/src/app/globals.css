@@ -287,6 +287,18 @@
   line-height: 1.5;
 }
 
+.form-success {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  color: var(--color-deep);
+  background: #edf8f2;
+  border: 1px solid #cfe9da;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .field {
   display: block;
   margin-bottom: 20px;
@@ -407,6 +419,19 @@
   background: none;
   font-size: max(var(--text-floor, 0px), calc(11px * var(--type-scale, 1)));
   font-weight: 600;
+}
+
+.forgot-link {
+  display: block;
+  margin: -10px 0 24px;
+  text-align: right;
+  color: var(--color-green);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
 }
 
 .primary-button {
