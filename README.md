@@ -306,3 +306,9 @@ Team (`Alu.exe`)
 
 - GitHub: [Paulaka5h](https://github.com/PaulAka5h)
 - LinkedIn: [Paul Akash](https://linkedin.com/in/paulAka5h)
+
+## Star History
+
+<p align="center">
+  <a href="https://star-history.com/#paulaka5h/legal-copilot&Date"><img src="https://api.star-history.com/svg?repos=paulaka5h/legal-copilot&type=Date" alt="Star history" width="600"></a>
+</p>
