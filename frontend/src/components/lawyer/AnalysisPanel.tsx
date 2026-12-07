@@ -1,4 +1,5 @@
-import { runAnalysisAction, runStrategyAction } from "@/app/lawyer/actions";
+import { runStrategyAction } from "@/app/lawyer/actions";
+import { LongActionButton } from "@/components/ui/LongActionButton";
 import {
   CitationLine,
   DraftNotice,
@@ -177,7 +178,17 @@ export function AnalysisPanel({
         )}
 
         <div className="mt-4 flex justify-end">
-          <RunButton action={runAnalysisAction} caseId={caseId} label={copy.runAnalysis} disabled={disabled} />
+          <LongActionButton
+            label={copy.runAnalysis}
+            runningLabel={copy.runningLabel}
+            note={copy.note}
+            stillWorkingNote={copy.stillWorkingNote}
+            errorLabel={copy.errorLabel}
+            retryLabel={copy.retryLabel}
+            endpoint="/api/analysis/run"
+            body={{ caseId }}
+            className="fit"
+          />
         </div>
       </div>
 
