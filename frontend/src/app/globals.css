@@ -30,15 +30,38 @@
 }
 
 @layer base {
-  html {
+  html,
+  html[data-lang="en"] {
+    --body-line-height: 1.6;
+    --small-font-size: 14px;
+    --heading-scale: 1;
+    font-size: 16px;
     background: var(--color-cream);
     color: var(--color-text);
+  }
+
+  html[data-lang="bn"] {
+    --body-line-height: 1.8;
+    --small-font-size: 16px;
+    --heading-scale: 1.125;
+    font-size: 18px;
+    font-family: var(--font-bangla);
   }
 
   body {
     min-width: 320px;
     min-height: 100vh;
     font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: var(--body-line-height);
+  }
+
+  html[data-lang="bn"] body {
+    font-family: var(--font-bangla);
+  }
+
+  small {
+    font-size: var(--small-font-size);
   }
 
   button,
@@ -182,7 +205,7 @@
   margin: 22px 0 18px;
   color: #fff;
   font-family: var(--font-serif);
-  font-size: calc(clamp(46px, 4.2vw, 68px) * var(--type-scale, 1));
+  font-size: clamp(2.875rem, calc(4.2vw * var(--heading-scale)), 4.25rem);
   line-height: 0.96;
   letter-spacing: -2px;
 }
@@ -252,7 +275,7 @@
 .auth-card h2 {
   margin: 12px 0 8px;
   font-family: var(--font-serif);
-  font-size: max(var(--text-floor, 0px), calc(38px * var(--type-scale, 1)));
+  font-size: 2.375rem;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.6px;
@@ -576,7 +599,7 @@
 
 @media (max-width: 620px) {
   .auth-card h2 {
-    font-size: max(var(--text-floor, 0px), calc(34px * var(--type-scale, 1)));
+    font-size: 2.125rem;
   }
 }
 
@@ -815,7 +838,7 @@
 .page-heading h1 {
   margin: 8px 0 5px;
   font-family: var(--font-serif);
-  font-size: calc(clamp(34px, 3vw, 44px) * var(--type-scale, 1));
+  font-size: clamp(2.125rem, calc(3vw * var(--heading-scale)), 2.75rem);
   line-height: 1;
   letter-spacing: -1px;
 }
@@ -908,7 +931,7 @@
 
 .stat-value {
   font-family: var(--font-serif);
-  font-size: max(var(--text-floor, 0px), calc(32px * var(--type-scale, 1)));
+  font-size: 2rem;
   font-weight: 700;
   line-height: 1;
   color: var(--color-ink);
@@ -952,7 +975,7 @@
 
 .panel-head h2 {
   margin: 0;
-  font-size: max(var(--text-floor, 0px), calc(14px * var(--type-scale, 1)));
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -1295,7 +1318,7 @@
   }
 
   .page-heading h1 {
-    font-size: max(var(--text-floor, 0px), calc(36px * var(--type-scale, 1)));
+    font-size: 2.25rem;
     line-height: 1.05;
   }
 
@@ -1778,7 +1801,7 @@
   margin: 11px 0 8px;
   color: #fff;
   font-family: var(--font-serif);
-  font-size: max(var(--text-floor, 0px), calc(35px * var(--type-scale, 1)));
+  font-size: 2.1875rem;
   line-height: 1;
 }
 
@@ -1872,7 +1895,7 @@
 .success-card h1 {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: max(var(--text-floor, 0px), calc(35px * var(--type-scale, 1)));
+  font-size: 2.1875rem;
 }
 
 .success-card > p {
@@ -2050,7 +2073,7 @@
   }
 
   .case-hero h1 {
-    font-size: max(var(--text-floor, 0px), calc(31px * var(--type-scale, 1)));
+    font-size: 1.9375rem;
   }
 
   .hearing-badge {
@@ -2069,7 +2092,7 @@
   }
 
   .success-card h1 {
-    font-size: max(var(--text-floor, 0px), calc(31px * var(--type-scale, 1)));
+    font-size: 1.9375rem;
   }
 }
 
@@ -2252,7 +2275,7 @@
 
 .next-hearing h2 {
   margin: 6px 0 4px;
-  font-size: max(var(--text-floor, 0px), calc(15px * var(--type-scale, 1)));
+  font-size: 0.9375rem;
 }
 
 .next-hearing p {
