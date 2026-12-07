@@ -3027,3 +3027,43 @@ html[lang="en"] .calendar-large {
   width: 78px;
   height: 90px;
 }
+
+.long-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.long-action-spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: long-action-spin 0.7s linear infinite;
+}
+
+.long-action-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: max(var(--text-floor, 0px), calc(10px * var(--type-scale, 1)));
+  line-height: 1.5;
+}
+
+.long-action-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #dc2626;
+  font-size: max(var(--text-floor, 0px), calc(10px * var(--type-scale, 1)));
+  font-weight: 600;
+}
+
+@keyframes long-action-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
