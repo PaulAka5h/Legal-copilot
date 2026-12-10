@@ -46,7 +46,7 @@ export default async function LawyerLoginPage() {
           NOT_CONFIGURED: common.mockDisabled,
           INVALID: common.loginInvalid,
           UNAVAILABLE: common.loginUnavailable,
-        }}>
+        }} wakingText={common.serverWaking}>
         <Field label={copy.email} icon="mail">
           <input
             type="email"

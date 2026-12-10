@@ -1,4 +1,3 @@
-import { runStrategyAction } from "@/app/lawyer/actions";
 import { LongActionButton } from "@/components/ui/LongActionButton";
 import {
   CitationLine,
@@ -22,27 +21,6 @@ const elementTone = {
   missing: "bg-[#eef0f2] text-[#3c4347]",
   disputed: "bg-[#f5efe1] text-[#806b43]",
 } as const;
-
-function RunButton({
-  action,
-  caseId,
-  label,
-  disabled,
-}: {
-  action: (formData: FormData) => Promise<void>;
-  caseId: string;
-  label: string;
-  disabled: boolean;
-}) {
-  return (
-    <form action={action}>
-      <input type="hidden" name="caseId" value={caseId} />
-      <button className="primary-button fit" type="submit" disabled={disabled}>
-        {label}
-      </button>
-    </form>
-  );
-}
 
 function FindingCard({ finding, copy }: { finding: Finding; copy: AiCopy }) {
   return (
@@ -224,10 +202,16 @@ export function AnalysisPanel({
         )}
 
         <div className="mt-4 flex justify-end">
-          <RunButton
-            action={runStrategyAction}
-            caseId={caseId}
+          <LongActionButton
             label={copy.runStrategy}
+            runningLabel={copy.runningStrategy}
+            note={copy.strategyNote}
+            stillWorkingNote={copy.stillWorkingNote}
+            errorLabel={copy.strategyError}
+            retryLabel={copy.retryLabel}
+            endpoint="/api/strategy/run"
+            body={{ caseId }}
+            className="fit"
             disabled={disabled || !analysis}
           />
         </div>

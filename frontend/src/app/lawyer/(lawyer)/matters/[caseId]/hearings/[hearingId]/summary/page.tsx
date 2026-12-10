@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  approveHearingSummaryAction,
-  saveHearingSummaryAction,
-} from "@/app/lawyer/actions";
+import { saveHearingSummaryAction } from "@/app/lawyer/actions";
 import { Icon } from "@/components/Icon";
+import { LongActionButton } from "@/components/ui/LongActionButton";
 import {
   getCase,
   getHearingSummary,
@@ -433,13 +431,17 @@ export default async function HearingSummaryPage({
                 {copy.edit}
               </Link>
               {isApproved ? null : (
-                <form action={approveHearingSummaryAction}>
-                  <input type="hidden" name="caseId" value={caseId} />
-                  <input type="hidden" name="hearingId" value={hearingId} />
-                  <button className="primary-button fit" type="submit">
-                    {copy.approve}
-                  </button>
-                </form>
+                <LongActionButton
+                  label={copy.approve}
+                  runningLabel={copy.approving}
+                  note={copy.approveNote}
+                  stillWorkingNote={copy.stillWorkingNote}
+                  errorLabel={copy.approveError}
+                  retryLabel={copy.retryLabel}
+                  endpoint="/api/summaries/approve"
+                  body={{ caseId, hearingId }}
+                  className="fit"
+                />
               )}
               <a className="outline-button small" id="download" href={`${path}/pdf`} download>
                 <Icon name="download" size={14} />
