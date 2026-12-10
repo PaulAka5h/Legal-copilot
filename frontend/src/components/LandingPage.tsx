@@ -7,10 +7,9 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { dictionaries, type Language } from "@/lib/i18n";
 
 const VIDEO_IDS = {
-  lawyer: "dQw4w9WgXcQ",
-  client: "dQw4w9WgXcQ",
+  lawyer: "ZSwhzG5cvic",
+  client: "ZSwhzG5cvic",
 } as const;
-
 export function LandingPage({ language }: { language: Language }) {
   const [audience, setAudience] = useState<"lawyer" | "client">("lawyer");
   const copy = dictionaries[language];
@@ -56,9 +55,10 @@ export function LandingPage({ language }: { language: Language }) {
         <section className="landing-video">
           <div className="landing-video-frame">
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${VIDEO_IDS[audience]}`}
-              title={audience === "lawyer" ? text.lawyer : text.client}
+              src={`https://www.youtube-nocookie.com/embed/${VIDEO_IDS[audience]}?controls=1&loop=1&playlist=${VIDEO_IDS[audience]}`}
+              title={language === "bn" ? "ইউটিউব ভিডিও প্লেয়ার" : "YouTube video player"}
               loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
