@@ -9,18 +9,25 @@ type LoginFailure = NonNullable<LoginState>["status"];
 export function MockLoginForm({
   action,
   notices,
+  wakingText,
   children,
 }: {
   action: LoginAction;
   notices: Record<LoginFailure, string>;
+  wakingText: string;
   children: ReactNode;
 }) {
   const [state, formAction, isPending] = useActionState(action, null);
-  const [showError, setShowError] = useState(false);
+  const [errorDismissed, setErrorDismissed] = useState(false);
+  const [waking, setWaking] = useState(false);
 
   useEffect(() => {
-    setShowError(state !== null);
-  }, [state]);
+    if (!isPending) return;
+    const timer = window.setTimeout(() => setWaking(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [isPending]);
+
+  const showError = state !== null && !errorDismissed;
 
   return (
     <form
@@ -28,12 +35,20 @@ export function MockLoginForm({
       data-pending={isPending}
       onSubmit={(event) => {
         event.preventDefault();
+        setErrorDismissed(false);
+        setWaking(false);
         startTransition(() => {
           formAction(new FormData(event.currentTarget));
         });
       }}
-      onInput={() => setShowError(false)}
+      onInput={() => setErrorDismissed(true)}
     >
+      {waking ? (
+        <p className="server-waking" role="status">
+          <span className="long-action-spinner" aria-hidden="true" />
+          {wakingText}
+        </p>
+      ) : null}
       {showError && state ? (
         <p className="form-error" role="alert">
           {notices[state.status]}

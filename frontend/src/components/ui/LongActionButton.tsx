@@ -13,7 +13,9 @@ type LongActionButtonProps = {
   endpoint: string;
   body: object;
   className?: string;
-  onDone?: () => void;
+  disabled?: boolean;
+  confirmMessage?: string;
+  onDone?: (data: unknown) => void;
 };
 
 export function LongActionButton({
@@ -26,6 +28,8 @@ export function LongActionButton({
   endpoint,
   body,
   className,
+  disabled = false,
+  confirmMessage,
   onDone,
 }: LongActionButtonProps) {
   const router = useRouter();
@@ -41,6 +45,7 @@ export function LongActionButton({
   }, [status]);
 
   async function run() {
+    if (confirmMessage && !window.confirm(confirmMessage)) return;
     setStatus("running");
     setElapsed(0);
 
@@ -54,8 +59,9 @@ export function LongActionButton({
         setStatus("error");
         return;
       }
+      const data = await response.json().catch(() => null);
       router.refresh();
-      onDone?.();
+      onDone?.(data);
       setStatus("idle");
     } catch {
       setStatus("error");
@@ -70,7 +76,7 @@ export function LongActionButton({
         type="button"
         className={className ? `primary-button ${className}` : "primary-button"}
         onClick={run}
-        disabled={running}
+        disabled={running || disabled}
       >
         {running ? (
           <>

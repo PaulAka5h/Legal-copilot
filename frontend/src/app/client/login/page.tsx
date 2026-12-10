@@ -37,7 +37,7 @@ export default async function ClientLoginPage() {
           NOT_CONFIGURED: common.mockDisabled,
           INVALID: common.loginInvalid,
           UNAVAILABLE: common.loginUnavailable,
-        }}>
+        }} wakingText={common.serverWaking}>
         <Field label={copy.email} icon="user">
           <input
             name="email"

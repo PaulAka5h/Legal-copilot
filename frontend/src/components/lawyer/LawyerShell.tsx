@@ -127,13 +127,13 @@ export function LawyerShell({
                 {menuOpen ? (
                   <div
                     role="menu"
-                    className="absolute right-0 top-full z-50 mt-2 w-44 rounded-xl border border-[color:var(--color-border)] bg-white p-2 shadow-lg"
+                    className="absolute right-0 top-full z-50 w-44 rounded-xl border border-[color:var(--color-border)] bg-white p-2 pt-1 shadow-lg"
                   >
                     <Link
                       href="/profile"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-semibold text-[color:var(--color-text)] hover:bg-[#edf8f2] hover:text-[color:var(--color-deep)]"
+                      className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-semibold text-[color:var(--color-text)] hover:bg-[#edf8f2] hover:text-[color:var(--color-deep)]"
                     >
                       <Icon name="user" size={16} />
                       {menuLabels.profile}
@@ -142,7 +142,7 @@ export function LawyerShell({
                       <button
                         type="submit"
                         role="menuitem"
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[color:var(--color-text)] hover:bg-[#edf8f2] hover:text-[color:var(--color-deep)]"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-[color:var(--color-text)] hover:bg-[#edf8f2] hover:text-[color:var(--color-deep)]"
                       >
                         <Icon name="logout" size={16} />
                         {menuLabels.logout}
